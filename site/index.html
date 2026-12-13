@@ -8,6 +8,7 @@
 <script defer src="kitchen.js"></script>
 <script defer src="vendor/pixi.js"></script>
 <script defer src="scene.js"></script>
+<script defer src="kafka.js"></script>
 <script defer src="ui.js"></script>
 </head>
 <body>
@@ -21,6 +22,11 @@
 <div class="layout">
 <section class="board">
 <div class="counts" id="counts"></div>
+<div class="views" role="group" aria-label="Simulation view">
+<button id="kitchenView" aria-pressed="true" aria-controls="scene">Kitchen</button>
+<button id="kafkaView" aria-pressed="false" aria-controls="kafka">Kafka</button>
+</div>
+<section id="kafka" hidden aria-label="Simulated Kafka message flow"></section>
 <div id="scene" aria-hidden="true"></div>
 <div id="lanes"></div>
 <footer><strong id="retry"></strong><span>1.5s backoff · 3 attempts max</span></footer>

@@ -27,14 +27,37 @@ const counts = ['Orders','Ready','Burnt','Discarded'].map(title => {
   el('counts').append(box)
   return number
 })
+let drawKafka
+try {
+  drawKafka = makeKafka(el('kafka'))
+} catch (error) {
+  el('kafkaView').disabled = true
+  console.warn('Kafka diagram unavailable',error)
+}
+function selectView(kafka) {
+  el('scene').hidden = kafka
+  el('kafka').hidden = !kafka
+  el('kitchenView').setAttribute('aria-pressed',String(!kafka))
+  el('kafkaView').setAttribute('aria-pressed',String(kafka))
+  render()
+}
+el('kafkaView').onclick = () => selectView(true)
+el('kitchenView').onclick = () => selectView(false)
 let latest
 function render() {
   const k = kitchen
+  const kafka = !el('kafka').hidden
   try {
-    drawScene?.(k)
+    if (kafka) drawKafka?.(k)
+    else drawScene?.(k)
   } catch (error) {
-    drawScene = null
-    el('scene').replaceChildren()
+    if (kafka) {
+      drawKafka = null
+      el('kafka').textContent = 'Diagram unavailable. Switch to Kitchen to see the simulation.'
+    } else {
+      drawScene = null
+      el('scene').replaceChildren()
+    }
     console.warn('Switched to text station view',error)
   }
   const values = [k.total,k.ready,k.burnt,k.discarded]

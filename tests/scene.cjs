@@ -23,6 +23,35 @@ test('kitchen scene, controls, idle frames and renderer fallback', async t => {
     assert.ok(await page.isDisabled('#place'))
     await page.click('#reset')
   }
+  // Switch mid-order without advancing the simulation or rebuilding queues.
+  await page.evaluate(() => {
+    el('rate').value=0
+    el('burn').value=1
+    el('item').value=3
+  })
+  await page.click('#place')
+  await page.waitForFunction(()=>kitchen.retry.length && kitchen.retry[0].due)
+  await page.click('#pause')
+  const state = await page.evaluate(()=>JSON.stringify(kitchen))
+  await page.click('#kafkaView')
+  assert.match(await page.textContent('#kafka'),/#1 · [0-9.]+s/)
+  assert.equal(await page.isVisible('#scene'),false)
+  await page.click('#kitchenView')
+  assert.equal(await page.evaluate(()=>JSON.stringify(kitchen)),state)
+  await page.click('#kafkaView')
+  await page.click('#pause')
+  await page.waitForFunction(()=>document.querySelector('#kafka').textContent.includes('#1 · try 2'))
+  await page.waitForFunction(()=>kitchen.discarded===1,null,{timeout:10000})
+  assert.match(await page.textContent('#kafka'),/1 dropped/)
+  await page.click('#reset')
+  assert.match(await page.textContent('#kafka'),/0 sent/)
+  await page.click('#rush')
+  await page.waitForSelector('#kafka circle')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.waitForSelector('#kafka circle',{state:'detached'})
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.click('#reset')
+  await page.click('#kitchenView')
   await page.evaluate(() => {
     el('rate').value=0
     window.framesDrawn=0

@@ -65,3 +65,10 @@ article span,article small,.burn,.counter{font-size:11px}
 #events code{grid-row:2;grid-column:2/4}
 }
 #limit{min-height:3em;line-height:1.5;color:var(--ink);font-weight:bold;font-size:14px}
+.views{display:flex;justify-content:center;gap:4px;padding:4px 0 12px;background:var(--ink)}
+.views button{border:0;box-shadow:none;background:#41425a;color:white;font-size:15px;padding:9px 24px}
+.views button[aria-pressed=true]{background:#ffda87;color:var(--ink)}
+.views button:focus-visible{outline:2px solid white;outline-offset:2px}
+#kafka{background:radial-gradient(ellipse at center,#383651,#202033);padding:6px 0}
+#kafka svg{display:block;width:100%;margin:auto;max-width:680px;text-anchor:middle;font:bold 15px monospace}
+@media(max-width:560px){#kafka svg{font: bold 17px system-ui,sans-serif}}
