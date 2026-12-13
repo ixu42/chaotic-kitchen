@@ -71,7 +71,11 @@ button{font-size:14px;padding:9px}
 .plate{width:58px}
 .counter,.counts,.out small{font-size:12px}
 .counts b{font-size:20px}
-#events div{grid-template-columns:1fr 2fr 2fr}
-#events span{display:none}
+#events div{grid-template-columns:1fr 2fr auto;gap:3px}
+#events code{grid-row:2;grid-column:2/4}
 }
 @media(prefers-reduced-motion:reduce){svg{animation:none}.plate{transform:none!important}}
+
+.burn{position:absolute;top:0;right:0;background:var(--ink);color:white;border-radius:6px;font-size:12px;padding:3px;z-index:1}
+.burn:empty{display:none}
+#limit{min-height:3em;line-height:1.5;color:var(--ink);font-weight:bold;font-size:14px}

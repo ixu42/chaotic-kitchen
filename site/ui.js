@@ -14,35 +14,52 @@ menu.forEach((name,i) => el('item').add(new Option(icons[i]+' '+name,i)))
 const rows = stations.map((station,i) => {
   const row = document.createElement('article')
   row.innerHTML = `<div class="queue"><b>${station.name}</b><span></span><div class="belt"></div></div>
-    <div class="cook">${chef}<div class="counter"></div><progress max="1" aria-label="${station.name} progress"></progress></div>
+    <div class="cook"><strong class="burn"></strong>${chef}<div class="counter"></div><progress max="1" aria-label="${station.name} progress"></progress></div>
     <div class="out"><div class="plate"></div><small></small></div>`
   el('lanes').append(row)
   return selector => row.querySelector(selector)
 })
+function update(node, value) {
+  if (node.textContent !== value) node.textContent = value
+}
+const counts = ['Orders','Ready','Burnt','Discarded'].map(title => {
+  const box = document.createElement('div')
+  const number = document.createElement('b')
+  box.append(title, number)
+  el('counts').append(box)
+  return number
+})
 let latest
 function render() {
   const k = kitchen
-  el('counts').innerHTML = ['Orders','Ready','Burnt','Discarded'].map((title,i) =>
-    `<div>${title}<b>${[k.total,k.ready,k.burnt,k.discarded][i]}</b></div>`).join('')
+  const values = [k.total,k.ready,k.burnt,k.discarded]
+  counts.forEach((node,i) => update(node,String(values[i])))
+  update(el('limit'), k.throttled
+    ? 'Auto orders paused until '+k.resumeAt+' orders remain.'
+    : 'Capacity · '+k.capacity+' open orders')
+  const disabled = paused || k.full
+  if (el('place').disabled !== disabled) el('place').disabled = disabled
   k.lanes.forEach((lane,i) => {
     const find = rows[i]
     const {queue,active,served} = lane
-    find('span').textContent = queue.length+' waiting'
-    find('.belt').textContent = queue.slice(0,4).reverse().map(o=>icons[o.item]).join('')
-    find('.counter').textContent = lane.flash > k.time ? '🔥 Burnt!' :
-      active ? icons[active.item]+' #'+active.id : 'Idle'
-    find('progress').value = active ? (k.time-lane.start)/(lane.end-lane.start) : 0
+    update(find('span'),queue.length+' waiting')
+    update(find('.belt'),queue.slice(0,4).reverse().map(o=>icons[o.item]).join(''))
+    update(find('.burn'),lane.burn?.until > k.time ? '🔥 #'+lane.burn.id : '')
+    update(find('.counter'),active ? icons[active.item]+' #'+active.id : 'Idle')
+    const progress = find('progress')
+    if (active || progress.value) progress.value = active ? (k.time-lane.start)/(lane.end-lane.start) : 0
     const plate = find('.plate')
     if (served && plate.dataset.id !== String(served.id)) {
       plate.dataset.id = served.id
       plate.textContent = icons[served.item]
       find('small').textContent = '#'+served.id+' ready'
-    } else if (!served) {
+    } else if (!served && plate.dataset.id) {
       plate.dataset.id = plate.textContent = find('small').textContent = ''
     }
-    plate.style.transform = served ? 'translateX('+Math.min(0,(k.time-served.time-.32)*150)+'px)' : ''
+    const transform = served ? 'translateX('+Math.min(0,(k.time-served.time-.32)*150)+'px)' : ''
+    if (plate.style.transform !== transform) plate.style.transform = transform
   })
-  el('retry').textContent = '↻ Retry queue · '+k.retry.length
+  update(el('retry'),'↻ Retry queue · '+k.retry.length)
   if (latest !== k.events[0]) {
     latest = k.events[0]
     el('events').innerHTML = k.events.map(e =>
@@ -52,7 +69,6 @@ function render() {
 function controls() {
   el('status').textContent = paused ? 'Kitchen paused' : 'Kitchen open'
   el('pause').textContent = paused ? '▶ Resume' : 'Ⅱ Pause'
-  el('place').disabled = paused
   el('speed').value = el('rate').value
   el('rush').textContent = previousRate === null ? '⚡ Rush hour' : 'End rush hour'
   document.body.classList.toggle('paused',paused)

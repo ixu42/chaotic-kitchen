@@ -7,7 +7,10 @@ const menu = ['burger','steak','fries','coffee','soda','smoothie','cake','ice-cr
 const icons = [...'🍔🥩🍟☕🥤🍹🍰🍦🥧']
 
 class Kitchen {
-  constructor(random = Math.random) {
+  constructor(random = Math.random, capacity = 100) {
+    this.capacity = capacity
+    this.resumeAt = Math.floor(capacity * .9)
+    this.throttled = false
     this.random = random
     this.time = this.credit = this.total = this.ready = this.burnt = this.discarded = 0
     this.lanes = stations.map(() => ({queue:[], active:null}))
@@ -26,18 +29,30 @@ class Kitchen {
     this.log(order,'station.' + stations[i].name.toLowerCase())
   }
 
-  place(item = Math.floor(this.random()*menu.length)) {
+  get open() {
+    return this.total - this.ready - this.discarded
+  }
+
+  get full() {
+    return this.open >= this.capacity
+  }
+
+  place(item) {
+    if (this.full) return false
+    item ??= Math.floor(this.random()*menu.length)
     const order = {id:++this.total, item, attempt:1}
     this.log(order,'orders.incoming')
     this.enqueue(order)
+    if (this.full) this.throttled = true
+    return true
   }
 
   tick(dt, rate, burnOverride) {
     this.time += dt
-    this.credit += dt * rate
+    this.credit = this.throttled ? 0 : this.credit + dt * rate
     while (this.credit >= 1) {
       this.credit--
-      this.place()
+      if (!this.place()) this.credit = 0
     }
     // A single retry worker handles the dead-letter queue in order.
     while (this.retry.length) {
@@ -63,7 +78,7 @@ class Kitchen {
           this.burnt++
           this.log(order,'orders.burnt')
           this.retry.push(order)
-          lane.flash = this.time + .6
+          lane.burn = {id:order.id, until:this.time + .6}
         } else {
           this.ready++
           this.log(order,'orders.ready')
@@ -76,6 +91,7 @@ class Kitchen {
         lane.end = this.time + cfg.min + this.random()*(cfg.max-cfg.min)
       }
     })
+    if (this.open <= this.resumeAt) this.throttled = false
   }
 }
 if (typeof module !== 'undefined') module.exports = Kitchen

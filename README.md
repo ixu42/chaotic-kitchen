@@ -4,9 +4,9 @@
 
 Open `site/index.html` directly. No installation or server is required. Try rush hour, then set the order rate to zero and watch the queues drain. Choose 100% burns to follow a ticket through two retries and a discard.
 
-The browser simulates the station workers and retry delays with local state. The event log shows the latest 20 simulated topic events. Reloading starts a fresh session. The Docker setup below runs the actual Kafka application.
+The browser simulates the station workers and retry delays with local state. Automatic arrivals pause at 100 open orders and resume at 90. Manual orders can use any free slot. The event log shows the latest 20 simulated topic events. Reloading starts a fresh session. The Docker setup below runs the actual Kafka application.
 
-Run `node --test tests/demo.cjs` to check the simulation. For GitHub Pages, select GitHub Actions under Settings → Pages. The Kitchen demo workflow publishes only `site/` on changes to the demo on main or by manual dispatch.
+Run `node --test tests/demo.cjs` to check the simulation. For GitHub Pages, select GitHub Actions under Settings → Pages. The Kitchen demo workflow publishes only `site/` on changes to the demo on main or by manual dispatch from main.
 
 A Kafka hobby project: a chaotic restaurant kitchen.
 
