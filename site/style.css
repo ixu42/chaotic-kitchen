@@ -113,7 +113,7 @@ article span,article small,.burn,.counter{font-size:11px}
 #partitions span:nth-child(4n+1){text-align:left}
 #partitions b{background:linear-gradient(90deg,#235273 var(--load),#0b1424 var(--load));padding:7px 0;border-radius:4px}
 #inspector,.technical details{margin:12px 0}
-#record{max-width:100%;margin-left:10px}
+#record{display:block;width:100%;margin:10px 0 0}
 #fields{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:10px;font:14px monospace}
 #fields dt{color:#a9bdd4}
 #fields dd{margin:0 12px 0 0;color:#78dcfc;overflow-wrap:anywhere}
@@ -134,6 +134,5 @@ article span,article small,.burn,.counter{font-size:11px}
 .panel small{font-size:11px}
 .topology{padding:10px 0}
 .topology h2{margin-left:10px}
-#record{margin:6px 0 0;width:100%}
 #fields{display:grid;grid-template-columns:auto 1fr;font-size:12px}
 }
