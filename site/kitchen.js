@@ -16,10 +16,17 @@ class Kitchen {
     this.lanes = stations.map(() => ({queue:[], active:null}))
     this.retry = []
     this.events = []
+    this.offsets = {}
+    this.samples = []
+    this.lastSample = {total:0, ready:0}
   }
 
   log(order, topic) {
-    this.events.unshift({...order, topic, time:this.time})
+    // Stable demo routing across retries. Each topic partition owns its offsets.
+    const partition = order.id % 3
+    const offsets = this.offsets[topic] ??= [0,0,0]
+    const offset = offsets[partition]++
+    this.events.unshift({...order, topic, partition, offset, time:this.time})
     this.events.length = Math.min(20, this.events.length)
   }
 
@@ -92,6 +99,17 @@ class Kitchen {
       }
     })
     if (this.open <= this.resumeAt) this.throttled = false
+    const second = Math.floor(this.time + 1e-8)
+    if (second > (this.samples.at(-1)?.second ?? 0)) {
+      this.samples.push({
+        second,
+        incoming:this.total-this.lastSample.total,
+        ready:this.ready-this.lastSample.ready,
+        lag:this.lanes.map(lane=>lane.queue.length)
+      })
+      if (this.samples.length > 30) this.samples.shift()
+      this.lastSample = {total:this.total, ready:this.ready}
+    }
   }
 }
 if (typeof module !== 'undefined') module.exports = Kitchen

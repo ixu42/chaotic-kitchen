@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chaotic Kitchen · Kafka playground</title>
-<link rel="stylesheet" href="style.css">
-<script defer src="kitchen.js"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script defer src="kitchen.js?v=4"></script>
 <script defer src="vendor/pixi.js"></script>
 <script defer src="scene.js"></script>
 <script defer src="kafka.js"></script>
-<script defer src="ui.js"></script>
+<script defer src="dashboard.js"></script>
+<script defer src="ui.js?v=4"></script>
 </head>
 <body>
 <header><div class="wrap"><h1>Chaotic Kitchen</h1><span>Browser simulation</span>
@@ -26,7 +27,18 @@
 <button id="kitchenView" aria-pressed="true" aria-controls="scene">Kitchen</button>
 <button id="kafkaView" aria-pressed="false" aria-controls="kafka">Kafka</button>
 </div>
-<section id="kafka" hidden aria-label="Simulated Kafka message flow"></section>
+<div id="dashboard" hidden>
+<section class="panel topology"><h2>Message flow</h2>
+<section id="kafka" hidden aria-label="Simulated Kafka message flow"></section></section>
+<div class="metrics">
+<section class="panel"><h2>Throughput <small>Orders / s · 30s</small></h2>
+<div id="rates"></div></section>
+<section class="panel"><h2>Consumer lag <small>Waiting · 30s</small></h2>
+<div id="lag"></div></section>
+<section class="panel"><h2>Station partitions <small>Waiting now</small></h2>
+<div id="partitions"></div></section>
+</div>
+</div>
 <div id="scene" aria-hidden="true"></div>
 <div id="lanes"></div>
 <footer><strong id="retry"></strong><span>1.5s backoff · 3 attempts max</span></footer>
@@ -51,6 +63,12 @@
 <small>Default rates are 12% for grill, 5% for drinks and 8% for dessert.</small>
 </aside>
 </div>
-<details open><summary>Kafka event log</summary><div id="events"></div></details>
+<section id="inspector" hidden class="panel">
+<h2>Event inspector <small>Last 20 records</small></h2>
+<label for="record">Inspect a record</label>
+<select id="record"><option value="">Follow latest</option></select>
+<details open><summary>Record details</summary><dl id="fields"></dl></details>
+</section>
+<details open id="log"><summary>Kafka event log</summary><div id="events"></div></details>
 <p>Try rush hour and watch the grill queue grow. Set orders per second to zero to let the kitchen catch up. Burnt counts failed attempts, including repeat burns.</p>
 </main></body></html>

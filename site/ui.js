@@ -35,6 +35,9 @@ try {
   console.warn('Kafka diagram unavailable',error)
 }
 function selectView(kafka) {
+  document.body.classList.toggle('technical',kafka)
+  el('dashboard').hidden = !kafka
+  el('inspector').hidden = !kafka
   el('scene').hidden = kafka
   el('kafka').hidden = !kafka
   el('kitchenView').setAttribute('aria-pressed',String(!kafka))
@@ -47,6 +50,7 @@ let latest
 function render() {
   const k = kitchen
   const kafka = !el('kafka').hidden
+  if(kafka) renderDashboard(k)
   try {
     if (kafka) drawKafka?.(k)
     else drawScene?.(k)
@@ -108,6 +112,7 @@ el('rush').onclick = () => {
 el('rate').oninput = () => { previousRate = null; controls() }
 el('reset').onclick = () => {
   kitchen = new Kitchen()
+  resetInspector()
   paused = false
   previousRate = null
   el('rate').value = 1

@@ -6,6 +6,10 @@
 
 Switch between **Kitchen** and **Kafka** at any time. Both views share orders, controls and a clock. Pause to compare the active ticket IDs with the worker labels. In Kafka view, blue arrows route new orders, green leads to pickup, orange tracks failures and gold returns retries to the original station. The dots illustrate recent events, so the counters can update before a dot arrives. The system reduced-motion setting hides the dots.
 
+The Kafka dashboard samples incoming and completed orders once per simulated second and keeps 30 seconds of history. Lag charts sample the waiting queues, excluding active work. The numbers next to them and the partition table show current queue sizes. Each station still runs a single worker. The simulator assigns orders to three partitions using the order ID modulo three, and offsets start at zero per topic and partition. This illustrates key affinity without reproducing a Kafka client’s hash function.
+
+In **Event inspector**, select a recent record to keep its fields visible as new records arrive. Choose **Follow latest** to resume live updates. Reset clears the selection and history.
+
 The browser simulates the station workers and retry delays with local state. Automatic arrivals pause at 100 open orders and resume at 90. Manual orders can use any free slot. The event log shows the latest 20 simulated topic events. Reloading starts a fresh session. The Docker setup below runs the actual Kafka application.
 
 Run `node --test tests/demo.cjs` to check the simulation. For GitHub Pages, select GitHub Actions under Settings → Pages. The Kitchen demo workflow publishes only `site/` on changes to the demo on main or by manual dispatch from main.
