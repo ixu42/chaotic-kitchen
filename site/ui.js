@@ -2,20 +2,18 @@ const el = id => document.getElementById(id)
 let kitchen = new Kitchen()
 let paused = false
 let previousRate = null
-const chef = `<svg viewBox="0 0 90 90" aria-hidden="true">
-<g stroke="#242738" stroke-width="3" fill="#fffdf5" stroke-linejoin="round">
-<path d="M17 89Q18 61 45 61T73 89"/>
-<path fill="var(--accent)" d="M29 65L45 73L60 65L54 81H35Z"/>
-<rect x="19" y="24" width="52" height="44" rx="20" fill="#f3ae79"/>
-<path d="M20 39V30C0 26 15 1 31 12C38 -2 54 0 60 12C81 3 88 30 70 30V39Z"/>
-<path d="M34 22V31M56 22V31M34 46V51M56 46V51M39 55Q45 61 51 55" fill="none" stroke-linecap="round"/>
-</g></svg>`
+let drawScene
+try {
+  drawScene = makeScene(el('scene'))
+} catch (error) {
+  console.warn('Using text station view',error)
+}
 menu.forEach((name,i) => el('item').add(new Option(icons[i]+' '+name,i)))
 const rows = stations.map((station,i) => {
   const row = document.createElement('article')
-  row.innerHTML = `<div class="queue"><b>${station.name}</b><span></span><div class="belt"></div></div>
-    <div class="cook"><strong class="burn"></strong>${chef}<div class="counter"></div><progress max="1" aria-label="${station.name} progress"></progress></div>
-    <div class="out"><div class="plate"></div><small></small></div>`
+  row.innerHTML = `<b>${station.name}</b><span></span>
+    <div class="counter"></div><progress max="1" aria-label="${station.name} progress"></progress>
+    <small></small><strong class="burn"></strong>`
   el('lanes').append(row)
   return selector => row.querySelector(selector)
 })
@@ -32,6 +30,13 @@ const counts = ['Orders','Ready','Burnt','Discarded'].map(title => {
 let latest
 function render() {
   const k = kitchen
+  try {
+    drawScene?.(k)
+  } catch (error) {
+    drawScene = null
+    el('scene').replaceChildren()
+    console.warn('Switched to text station view',error)
+  }
   const values = [k.total,k.ready,k.burnt,k.discarded]
   counts.forEach((node,i) => update(node,String(values[i])))
   update(el('limit'), k.throttled
@@ -43,21 +48,11 @@ function render() {
     const find = rows[i]
     const {queue,active,served} = lane
     update(find('span'),queue.length+' waiting')
-    update(find('.belt'),queue.slice(0,4).reverse().map(o=>icons[o.item]).join(''))
     update(find('.burn'),lane.burn?.until > k.time ? '🔥 #'+lane.burn.id : '')
     update(find('.counter'),active ? icons[active.item]+' #'+active.id : 'Idle')
     const progress = find('progress')
     if (active || progress.value) progress.value = active ? (k.time-lane.start)/(lane.end-lane.start) : 0
-    const plate = find('.plate')
-    if (served && plate.dataset.id !== String(served.id)) {
-      plate.dataset.id = served.id
-      plate.textContent = icons[served.item]
-      find('small').textContent = '#'+served.id+' ready'
-    } else if (!served && plate.dataset.id) {
-      plate.dataset.id = plate.textContent = find('small').textContent = ''
-    }
-    const transform = served ? 'translateX('+Math.min(0,(k.time-served.time-.32)*150)+'px)' : ''
-    if (plate.style.transform !== transform) plate.style.transform = transform
+    update(find('small'),served ? 'Last ready #'+served.id : 'No pickups yet')
   })
   update(el('retry'),'↻ Retry queue · '+k.retry.length)
   if (latest !== k.events[0]) {

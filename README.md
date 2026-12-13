@@ -2,7 +2,7 @@
 
 ## Browser demo
 
-Open `site/index.html` directly. No installation or server is required. Try rush hour, then set the order rate to zero and watch the queues drain. Choose 100% burns to follow a ticket through two retries and a discard.
+[Open the live kitchen](https://ixu42.github.io/chaotic-kitchen/) or open `site/index.html` directly. No installation or server is required. Try rush hour, then set the order rate to zero and watch the queues drain. Choose 100% burns to follow a ticket through two retries and a discard.
 
 The browser simulates the station workers and retry delays with local state. Automatic arrivals pause at 100 open orders and resume at 90. Manual orders can use any free slot. The event log shows the latest 20 simulated topic events. Reloading starts a fresh session. The Docker setup below runs the actual Kafka application.
 
@@ -156,3 +156,18 @@ docker compose down -v
 - Backoff before retry — without a pause, burnt orders can loop `burnt → station → burnt` and flood the system
 - Backpressure / lag visible when grill is slower than intake
 - Prometheus metrics + Grafana for rates, burn share, and consumer lag
+
+## Kitchen graphics
+
+The browser demo uses a locally bundled [PixiJS Legacy 7.4.3](https://www.npmjs.com/package/pixi.js-legacy/v/7.4.3) Canvas renderer. Its [MIT license](site/vendor/PIXI-LICENSE.txt) is included. The room and characters are drawn in `site/scene.js`. The scene follows the same simulation clock as the station summaries. Pause freezes both, and the system reduced-motion preference disables movement. The controls and station summaries also work without the renderer.
+
+Run `node tests/scene.cjs` with Playwright and its Firefox build installed to check desktop and mobile controls, idle rendering, reduced motion and failure recovery.
+
+For a temporary test installation on Linux, run these commands from the repository root.
+
+```bash
+test_dir=$(mktemp -d)
+npm install --prefix "$test_dir" playwright@1.51.1
+"$test_dir/node_modules/.bin/playwright" install firefox
+NODE_PATH="$test_dir/node_modules" node tests/scene.cjs
+```
