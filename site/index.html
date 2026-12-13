@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chaotic Kitchen · Kafka playground</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="kitchen.js"></script>
+<script defer src="ui.js"></script>
+</head>
+<body>
+<header><div class="wrap"><h1>Chaotic Kitchen</h1><span>Browser simulation</span>
+<a href="https://github.com/ixu42/chaotic-kitchen">GitHub ↗</a></div></header>
+<main class="wrap">
+<section class="toolbar">
+<h2 id="status">Kitchen open</h2>
+<button id="pause">Ⅱ Pause</button><button id="reset">↺ Reset</button>
+</section>
+<div class="layout">
+<section class="board">
+<div class="counts" id="counts"></div>
+<div class="labels"><span>Order queue</span><span>Cooking</span><span>Pickup</span></div>
+<div id="lanes"></div>
+<footer><strong id="retry"></strong><span>1.5s backoff · 3 attempts max</span></footer>
+</section>
+<aside>
+<h2>Order counter</h2>
+<select id="item" aria-label="Menu item"><option value="">Surprise me</option></select>
+<button id="place">＋ Place order</button>
+<hr>
+<label for="rate">Orders / sec <output id="speed"></output></label>
+<input id="rate" type="range" min="0" max="10" step=".5" value="1">
+<button id="rush">⚡ Rush hour</button>
+<label for="burn">Burn chance</label>
+<select id="burn">
+<option value="">Station defaults</option>
+<option value="0">0% · Perfect service</option>
+<option value=".25">25% · Busy</option>
+<option value=".5">50% · Chaos</option>
+<option value="1">100% · Everything burns</option>
+</select>
+<small>Default rates are 12% for grill, 5% for drinks and 8% for dessert.</small>
+</aside>
+</div>
+<details open><summary>Kafka event log</summary><div id="events"></div></details>
+<p>Try rush hour and watch the grill queue grow. Set orders per second to zero to let the kitchen catch up. Burnt counts failed attempts, including repeat burns.</p>
+</main></body></html>
